@@ -36,10 +36,11 @@ const SchemePanel: React.FC<Props> = ({ scheme, onLoad, onReset, compareLeftId, 
     setSaving(true);
     try {
       const trimmedName = name.trim() || '未命名方案';
-      const id = await saveScheme({ ...scheme, name: trimmedName });
-      if (!scheme.id) {
-        scheme.id = id;
-      }
+      const { id: _omit, ...schemeWithoutId } = scheme;
+      const toSave: DefenseScheme = { ...schemeWithoutId, name: trimmedName };
+      const id = await saveScheme(toSave);
+      const saved = { ...toSave, id };
+      onLoad(saved);
       await refresh();
     } finally {
       setSaving(false);

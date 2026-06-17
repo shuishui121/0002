@@ -73,7 +73,7 @@ const WeaponShape: React.FC<{
         y={0}
         radius={weapon.range}
         angle={weapon.spread}
-        rotation={weapon.angle - weapon.spread / 2 + 90}
+        rotation={weapon.angle - weapon.spread / 2}
         fill={cfg.color}
         opacity={selected ? 0.12 : 0.06}
         listening={false}
