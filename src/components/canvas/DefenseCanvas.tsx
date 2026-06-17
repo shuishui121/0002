@@ -3,9 +3,19 @@ import { Stage, Layer, Rect } from 'react-konva';
 import Konva from 'konva';
 import WallLayer from './WallLayer';
 import HeatmapLayer from './HeatmapLayer';
+import DynamicHeatmapLayer from './DynamicHeatmapLayer';
 import WeaponLayer from './WeaponLayer';
-import AttackLayer from './AttackLayer';
-import { DefenseScheme, WeaponType, CANVAS_WIDTH, CANVAS_HEIGHT, WALL_LEFT_RATIO, WALL_RIGHT_RATIO } from '@/types';
+import DynamicAttackLayer from './DynamicAttackLayer';
+import {
+  DefenseScheme,
+  WeaponType,
+  CANVAS_WIDTH,
+  CANVAS_HEIGHT,
+  WALL_LEFT_RATIO,
+  WALL_RIGHT_RATIO,
+  ActiveUnit,
+  FireEvent,
+} from '@/types';
 import { HeatmapResult } from '@/utils/heatmap';
 import { getWallBounds } from '@/utils/geometry';
 
@@ -16,7 +26,14 @@ interface Props {
   onUpdateWeapon: (id: string, patch: { x?: number; y?: number }) => void;
   onAddWeapon: (type: WeaponType, xPct: number, yPct: number) => void;
   heatmap: HeatmapResult;
+  dynamicHeatmap?: Float32Array | null;
+  activeUnits?: ActiveUnit[];
+  fireEvents?: FireEvent[];
+  currentTime?: number;
+  wallHpPercent?: number;
   placementType: WeaponType | null;
+  showStaticHeatmap?: boolean;
+  showDynamicHeatmap?: boolean;
   readOnly?: boolean;
   width?: number;
   height?: number;
@@ -29,7 +46,14 @@ const DefenseCanvas: React.FC<Props> = ({
   onUpdateWeapon,
   onAddWeapon,
   heatmap,
+  dynamicHeatmap,
+  activeUnits = [],
+  fireEvents = [],
+  currentTime = 0,
+  wallHpPercent,
   placementType,
+  showStaticHeatmap = true,
+  showDynamicHeatmap = true,
   readOnly,
   width = CANVAS_WIDTH,
   height = CANVAS_HEIGHT,
@@ -62,6 +86,8 @@ const DefenseCanvas: React.FC<Props> = ({
     onAddWeapon(placementType, xPct, yPct);
   };
 
+  const displayWallHp = wallHpPercent ?? 1;
+
   return (
     <Stage
       ref={stageRef}
@@ -72,8 +98,16 @@ const DefenseCanvas: React.FC<Props> = ({
       scaleX={scaleX}
       scaleY={scaleY}
     >
-      <WallLayer wallHeight={scheme.wallHeight} />
-      <HeatmapLayer weapons={scheme.weapons} wallHeight={scheme.wallHeight} heatmap={heatmap} />
+      <WallLayer wallHeight={scheme.wallHeight} wallHpPercent={displayWallHp} />
+
+      {showStaticHeatmap && (
+        <HeatmapLayer weapons={scheme.weapons} wallHeight={scheme.wallHeight} heatmap={heatmap} />
+      )}
+
+      {showDynamicHeatmap && dynamicHeatmap && dynamicHeatmap.length > 0 && (
+        <DynamicHeatmapLayer heatmapData={dynamicHeatmap} opacity={0.5} />
+      )}
+
       <WeaponLayer
         weapons={scheme.weapons}
         wallHeight={scheme.wallHeight}
@@ -82,7 +116,14 @@ const DefenseCanvas: React.FC<Props> = ({
         onDragEnd={(id, xPct, yPct) => onUpdateWeapon(id, { x: xPct, y: yPct })}
         readOnly={readOnly}
       />
-      <AttackLayer attacks={scheme.attacks} wallHeight={scheme.wallHeight} />
+
+      <DynamicAttackLayer
+        activeUnits={activeUnits}
+        wallHeight={scheme.wallHeight}
+        fireEvents={fireEvents}
+        currentTime={currentTime}
+      />
+
       {placementType && !readOnly && (
         <Layer>
           <Rect

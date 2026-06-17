@@ -1,6 +1,6 @@
 import React from 'react';
 import { Weapon, WeaponType, WEAPON_CONFIGS } from '@/types';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Package, Clock, Target } from 'lucide-react';
 
 interface Props {
   weapons: Weapon[];
@@ -21,10 +21,14 @@ const Slider: React.FC<{
   step?: number;
   unit?: string;
   onChange: (v: number) => void;
-}> = ({ label, value, min, max, step = 1, unit = '', onChange }) => (
+  icon?: React.ReactNode;
+}> = ({ label, value, min, max, step = 1, unit = '', onChange, icon }) => (
   <div className="mb-2.5">
     <div className="flex justify-between text-xs mb-1">
-      <span className="text-bamboo-200">{label}</span>
+      <span className="text-bamboo-200 flex items-center gap-1">
+        {icon}
+        {label}
+      </span>
       <span className="text-bamboo-100 font-mono">{value.toFixed(step < 1 ? 1 : 0)}{unit}</span>
     </div>
     <input
@@ -127,49 +131,93 @@ const WeaponPanel: React.FC<Props> = ({
               <span className="font-title text-base text-bamboo-100">{selectedCfg.label} 参数</span>
               <span className="ml-auto text-xs text-bamboo-300">占用 {selectedCfg.spaceOccupancy} 格</span>
             </div>
-            <Slider
-              label="射程"
-              value={selected.range}
-              min={selectedCfg.rangeMin}
-              max={selectedCfg.rangeMax}
-              unit="px"
-              onChange={(v) => onUpdate(selected.id, { range: v })}
-            />
-            <Slider
-              label="射速"
-              value={selected.fireRate}
-              min={selectedCfg.fireRateMin}
-              max={selectedCfg.fireRateMax}
-              step={0.1}
-              unit="/秒"
-              onChange={(v) => onUpdate(selected.id, { fireRate: v })}
-            />
-            <Slider
-              label="威力"
-              value={selected.damage}
-              min={selectedCfg.damageMin}
-              max={selectedCfg.damageMax}
-              onChange={(v) => onUpdate(selected.id, { damage: v })}
-            />
-            <Slider
-              label="朝向"
-              value={selected.angle}
-              min={-10}
-              max={100}
-              unit="°"
-              onChange={(v) => onUpdate(selected.id, { angle: v })}
-            />
-            <Slider
-              label="散射角"
-              value={selected.spread}
-              min={10}
-              max={160}
-              unit="°"
-              onChange={(v) => onUpdate(selected.id, { spread: v })}
-            />
+
+            <div className="mb-3 pb-2 border-b border-ink-600">
+              <div className="text-[11px] text-bamboo-300 mb-2 flex items-center gap-1">
+                <Target size={12} />
+                火力参数
+              </div>
+              <Slider
+                label="射程"
+                value={selected.range}
+                min={selectedCfg.rangeMin}
+                max={selectedCfg.rangeMax}
+                unit="px"
+                icon={<Target size={10} />}
+                onChange={(v) => onUpdate(selected.id, { range: v })}
+              />
+              <Slider
+                label="射速"
+                value={selected.fireRate}
+                min={selectedCfg.fireRateMin}
+                max={selectedCfg.fireRateMax}
+                step={0.1}
+                unit="/秒"
+                icon={<Clock size={10} />}
+                onChange={(v) => onUpdate(selected.id, { fireRate: v })}
+              />
+              <Slider
+                label="威力"
+                value={selected.damage}
+                min={selectedCfg.damageMin}
+                max={selectedCfg.damageMax}
+                icon={<Target size={10} />}
+                onChange={(v) => onUpdate(selected.id, { damage: v })}
+              />
+            </div>
+
+            <div className="mb-3 pb-2 border-b border-ink-600">
+              <div className="text-[11px] text-bamboo-300 mb-2">瞄准参数</div>
+              <Slider
+                label="朝向"
+                value={selected.angle}
+                min={-10}
+                max={100}
+                unit="°"
+                onChange={(v) => onUpdate(selected.id, { angle: v })}
+              />
+              <Slider
+                label="散射角"
+                value={selected.spread}
+                min={10}
+                max={160}
+                unit="°"
+                onChange={(v) => onUpdate(selected.id, { spread: v })}
+              />
+            </div>
+
+            <div className="mb-3">
+              <div className="text-[11px] text-bamboo-300 mb-2 flex items-center gap-1">
+                <Package size={12} />
+                弹药与装填
+              </div>
+              <Slider
+                label="弹匣容量"
+                value={selected.maxAmmo}
+                min={10}
+                max={100}
+                unit="发"
+                icon={<Package size={10} />}
+                onChange={(v) => onUpdate(selected.id, { maxAmmo: v })}
+              />
+              <Slider
+                label="装填时间"
+                value={selected.reloadTime}
+                min={3}
+                max={30}
+                step={0.5}
+                unit="秒"
+                icon={<Clock size={10} />}
+                onChange={(v) => onUpdate(selected.id, { reloadTime: v })}
+              />
+            </div>
+
             <div className="mt-3 pt-2 border-t border-ink-600 text-xs text-bamboo-300 space-y-1">
               <div>制造成本：<span className="text-bamboo-100 font-mono">💰 {weaponCosts[selected.id] || 0}</span></div>
               <div>单器DPS：<span className="text-bamboo-100 font-mono">{(selected.fireRate * selected.damage).toFixed(1)}</span></div>
+              <div>持续输出：<span className="text-bamboo-100 font-mono">
+                {(selected.fireRate * selected.damage * selected.maxAmmo / (selected.maxAmmo / selected.fireRate + selected.reloadTime)).toFixed(1)}
+              </span> /秒</div>
             </div>
           </div>
         ) : (

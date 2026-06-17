@@ -1,5 +1,5 @@
 export type WeaponType = 'crossbow' | 'jiche' | 'zhuanshe';
-export type AttackType = 'ladder' | 'battering_ram' | 'mound';
+export type UnitType = 'infantry' | 'archer' | 'ladder' | 'battering_ram';
 
 export interface Weapon {
   id: string;
@@ -11,14 +11,148 @@ export interface Weapon {
   damage: number;
   angle: number;
   spread: number;
+  maxAmmo: number;
+  reloadTime: number;
 }
 
-export interface AttackUnit {
-  id: string;
-  type: AttackType;
-  position: number;
+export interface UnitConfig {
+  label: string;
+  color: string;
+  dashColor: string;
+  defaultHp: number;
+  speed: number;
+  wallDamage: number;
+  weaponDamage: number;
+  threatLevel: number;
+  width: number;
   height: number;
+  icon: string;
+  damageToWallPerSecond: number;
+}
+
+export const UNIT_CONFIGS: Record<UnitType, UnitConfig> = {
+  infantry: {
+    label: '步兵',
+    color: '#8b4513',
+    dashColor: '#cd853f',
+    defaultHp: 100,
+    speed: 25,
+    wallDamage: 5,
+    weaponDamage: 8,
+    threatLevel: 1,
+    width: 12,
+    height: 18,
+    icon: '⚔️',
+    damageToWallPerSecond: 3,
+  },
+  archer: {
+    label: '弓箭手',
+    color: '#228b22',
+    dashColor: '#90ee90',
+    defaultHp: 60,
+    speed: 20,
+    wallDamage: 2,
+    weaponDamage: 15,
+    threatLevel: 3,
+    width: 10,
+    height: 16,
+    icon: '🏹',
+    damageToWallPerSecond: 0.5,
+  },
+  ladder: {
+    label: '云梯兵',
+    color: '#daa520',
+    dashColor: '#ffd700',
+    defaultHp: 80,
+    speed: 18,
+    wallDamage: 15,
+    weaponDamage: 5,
+    threatLevel: 4,
+    width: 14,
+    height: 20,
+    icon: '🪜',
+    damageToWallPerSecond: 8,
+  },
+  battering_ram: {
+    label: '冲车队',
+    color: '#4a4a4a',
+    dashColor: '#808080',
+    defaultHp: 300,
+    speed: 10,
+    wallDamage: 50,
+    weaponDamage: 20,
+    threatLevel: 5,
+    width: 24,
+    height: 22,
+    icon: '🛡️',
+    damageToWallPerSecond: 25,
+  },
+};
+
+export interface WaveUnit {
+  type: UnitType;
+  count: number;
+}
+
+export interface Wave {
+  id: string;
+  name: string;
+  startTime: number;
+  units: WaveUnit[];
+  yPosition: number;
+}
+
+export interface Timeline {
+  waves: Wave[];
+  zoom: number;
+  panOffset: number;
+  totalDuration: number;
+}
+
+export interface ActiveUnit {
+  id: string;
+  type: UnitType;
+  waveId: string;
+  spawnTime: number;
   hp: number;
+  maxHp: number;
+  x: number;
+  y: number;
+  targetX: number;
+  isAlive: boolean;
+  hasReachedWall: boolean;
+  deathTime: number | null;
+  trail: { x: number; y: number; time: number }[];
+  currentLane: number;
+}
+
+export interface WeaponState {
+  weaponId: string;
+  currentAmmo: number;
+  lastFireTime: number;
+  isReloading: boolean;
+  reloadStartTime: number;
+  currentTargetId: string | null;
+}
+
+export interface WallDamage {
+  totalDamage: number;
+  currentHp: number;
+  maxHp: number;
+  damageByWave: Record<string, number>;
+}
+
+export interface SimulationState {
+  isPlaying: boolean;
+  currentTime: number;
+  speed: number;
+  activeUnits: ActiveUnit[];
+  weaponStates: Record<string, WeaponState>;
+  wallDamage: WallDamage;
+  unitsKilled: number;
+  totalDamageDealt: number;
+  heatmapData: Float32Array;
+  unitHeatmap: Map<string, number>;
 }
 
 export interface DefenseScheme {
@@ -28,16 +162,26 @@ export interface DefenseScheme {
   updatedAt: number;
   wallHeight: number;
   wallWidth: number;
+  wallMaxHp: number;
   weapons: Weapon[];
-  attacks: AttackUnit[];
+  timeline: Timeline;
 }
 
 export interface SimulationStats {
   coveragePercent: number;
   totalDPS: number;
   weaponDPS: Record<string, number>;
-  breakthroughTime: Record<AttackType, number>;
-  attackBreakdown: Record<string, { time: number; dps: number }>;
+  estimatedWallHpRemaining: number;
+  unitsRemaining: number;
+  totalUnitsSpawned: number;
+  totalUnitsKilled: number;
+  waveStats: Record<string, { unitsSpawned: number; unitsKilled: number; damageDealt: number }>;
+  ammoStatus: Record<string, { current: number; max: number; isReloading: boolean }>;
+  threatAssessment: {
+    highestThreatUnitId: string | null;
+    highestThreatValue: number;
+    criticalWaves: string[];
+  };
 }
 
 export interface WeaponConfig {
@@ -58,6 +202,9 @@ export interface WeaponConfig {
   costPerFireRate: number;
   costPerDamage: number;
   spaceOccupancy: number;
+  defaultAmmo: number;
+  defaultMaxAmmo: number;
+  defaultReloadTime: number;
 }
 
 export const WEAPON_CONFIGS: Record<WeaponType, WeaponConfig> = {
@@ -79,6 +226,9 @@ export const WEAPON_CONFIGS: Record<WeaponType, WeaponConfig> = {
     costPerFireRate: 15,
     costPerDamage: 8,
     spaceOccupancy: 2,
+    defaultAmmo: 50,
+    defaultMaxAmmo: 50,
+    defaultReloadTime: 8,
   },
   jiche: {
     label: '籍车',
@@ -98,6 +248,9 @@ export const WEAPON_CONFIGS: Record<WeaponType, WeaponConfig> = {
     costPerFireRate: 40,
     costPerDamage: 5,
     spaceOccupancy: 4,
+    defaultAmmo: 20,
+    defaultMaxAmmo: 20,
+    defaultReloadTime: 15,
   },
   zhuanshe: {
     label: '转射机',
@@ -117,42 +270,32 @@ export const WEAPON_CONFIGS: Record<WeaponType, WeaponConfig> = {
     costPerFireRate: 25,
     costPerDamage: 6,
     spaceOccupancy: 3,
+    defaultAmmo: 30,
+    defaultMaxAmmo: 30,
+    defaultReloadTime: 10,
   },
 };
 
-export interface AttackConfig {
-  label: string;
-  color: string;
-  defaultHp: number;
-  defaultHeight: number;
-  icon: string;
+export interface FireEvent {
+  weaponId: string;
+  targetId: string;
+  time: number;
+  damage: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
 }
-
-export const ATTACK_CONFIGS: Record<AttackType, AttackConfig> = {
-  ladder: {
-    label: '云梯',
-    color: '#8b6914',
-    defaultHp: 200,
-    defaultHeight: 0.85,
-    icon: '🪜',
-  },
-  battering_ram: {
-    label: '冲车',
-    color: '#5a3a1a',
-    defaultHp: 500,
-    defaultHeight: 0.25,
-    icon: '🛡️',
-  },
-  mound: {
-    label: '土山',
-    color: '#7a5c3a',
-    defaultHp: 800,
-    defaultHeight: 0.6,
-    icon: '⛰️',
-  },
-};
 
 export const CANVAS_WIDTH = 900;
 export const CANVAS_HEIGHT = 500;
 export const WALL_LEFT_RATIO = 0.30;
 export const WALL_RIGHT_RATIO = 0.40;
+export const SPAWN_X_OFFSET = 80;
+export const WALL_HIT_X_OFFSET = 20;
+export const TIMELINE_HEIGHT = 200;
+export const TIMELANE_HEIGHT = 40;
+export const HEATMAP_GRID_SIZE = 10;
+export const TRAIL_MAX_POINTS = 50;
+export const MAX_UNITS_PER_LANE = 8;
+export const LANE_SPACING = 25;

@@ -126,7 +126,7 @@ const SchemePanel: React.FC<Props> = ({ scheme, onLoad, onReset, compareLeftId, 
               <div className="flex items-center gap-1 text-[10px] text-bamboo-300 mb-1.5">
                 <span>器械×{s.weapons.length}</span>
                 <span>·</span>
-                <span>攻城×{s.attacks.length}</span>
+                <span>波次×{s.timeline.waves.length}</span>
               </div>
               <div className="flex gap-1">
                 <button
