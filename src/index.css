@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 1.5;
+  font-weight: 400;
+  color: #e8e4d6;
+  background: #0e1c0e;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.font-title {
+  font-family: 'ZCOOL XiaoWei', 'FangSong', 'STFangsong', serif;
+  letter-spacing: 0.05em;
+}
+
+.slider-ink::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(to right, #314c24, #5e8348);
+  border-radius: 3px;
+}
+
+.slider-ink::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  width: 16px;
+  height: 16px;
+  background: #c9a96e;
+  border: 2px solid #8a6a2f;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.slider-ink::-moz-range-track {
+  height: 6px;
+  background: linear-gradient(to right, #314c24, #5e8348);
+  border-radius: 3px;
+}
+
+.slider-ink::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #c9a96e;
+  border: 2px solid #8a6a2f;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: #1a2e1a;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: #426430;
+  border-radius: 3px;
+}
